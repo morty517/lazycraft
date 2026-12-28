@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><title>LazyCraft</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1a171d;color:#d9d5de;font:15px/1.45 ui-monospace,Consolas,"DejaVu Sans Mono",monospace}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+[hidden]{display:none!important}
+#menu{position:fixed;inset:0;overflow:auto;background:#1a171dee;padding:7vh 24px 24px}#menu>div{max-width:620px;margin:auto}
+h1{font-size:30px;margin:0 0 4px;color:#fff;font-weight:700}h2{font-size:15px;margin:30px 0 8px;color:#a49dac;font-weight:400}
+input,select,button{font:inherit;color:#eee;background:#2a2530;border:0;padding:9px 12px;border-radius:0}input{min-width:0}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #a45be0}
+button{background:#5b1f80;cursor:pointer}button:hover{background:#7029a0}button.q{background:#2a2530}button.q:hover{background:#3a3342}
+.row{display:flex;gap:6px;margin:6px 0}.row .g{flex:1}.srv button.g{text-align:left}.srv small{color:#c9b3d8;margin-left:8px}
+#worlds{max-height:230px;overflow:auto}label{color:#a49dac;display:flex;align-items:center;gap:8px}
+#err{color:#ff9d7a;white-space:pre-wrap;margin:12px 0 0;min-height:1.4em}
+#hud{position:fixed;left:12px;top:10px;color:#cfc9d6;text-shadow:1px 1px #000;white-space:pre;pointer-events:none;font-size:13px}
+#cross{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff;mix-blend-mode:difference;pointer-events:none}
+#log{position:fixed;left:12px;bottom:56px;max-width:min(640px,70vw);max-height:45vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none;font-size:14px}
+#log.open{overflow:auto;pointer-events:auto;display:block}#log div{background:#0f0d12b0;padding:1px 8px;overflow-wrap:anywhere;white-space:pre-wrap;transition:opacity .6s}#log:not(.open) .old{opacity:0}
+#bar{position:fixed;left:0;right:0;bottom:16vh;text-align:center;pointer-events:none;text-shadow:1px 1px #000;white-space:pre-wrap}
+#say{position:fixed;left:12px;bottom:12px;width:min(640px,calc(100vw - 24px));background:#0f0d12e0}
+#tab,#win{position:fixed;left:50%;top:12vh;transform:translateX(-50%);background:#0f0d12e8;padding:14px 18px;min-width:260px;max-height:70vh;overflow:auto}
+#win button{display:block;width:100%;text-align:left;margin:3px 0;background:#2a2530}#win button:disabled{color:#d9d5de;cursor:default}
+#pause{position:fixed;inset:0;display:grid;place-content:center;gap:8px;background:#1a171daa;text-align:center}#pause p{margin:0 0 8px;white-space:pre-line;text-align:left;color:#cfc9d6}
+</style>
+<canvas id="c"></canvas>
+<div id="hud" hidden></div><div id="cross" hidden></div><div id="bar"></div><div id="log" hidden></div>
+<input id="say" hidden maxlength="256" autocomplete="off" aria-label="Чат">
+<div id="tab" hidden></div><div id="win" hidden></div>
+<div id="pause" hidden><p>WASD, пробел, Shift: ходить и летать
+Ctrl или двойное W: быстрее
+F: вкл/выкл полёт (если можно)
+G: камера-призрак, тушка стоит на месте
+ПКМ: двери, кнопки, сундуки, NPC
+T или /: чат, Tab: кто онлайн</p><button id="back">Обратно</button><button id="leave" class="q">Слинять</button></div>
+<div id="menu"><div><h1>LazyCraft</h1><div style="color:#a49dac">забежал, глянул, слинял</div><div id="err" role="status"></div>
+<h2>Серваки</h2><div class="row"><label class="g">ник <input id="nick" class="g" maxlength="16"></label><label>чанков <input id="view" type="number" min="2" max="16" style="width:70px"></label></div>
+<div id="servers"></div>
+<form id="add" class="row"><input id="host" class="g" placeholder="адрес[:порт]" required aria-label="Адрес"><input id="cmd" class="g" type="password" placeholder="/login ... (если надо)" autocomplete="off" aria-label="Команда после входа"><button>+</button></form>
+<h2>Миры (только смотреть)</h2><div class="row"><select id="dim" aria-label="Измерение"><option value="overworld">Верхний мир</option><option value="nether">Незер</option><option value="end">Энд</option></select><form id="openw" class="row g" style="margin:0"><input id="dir" class="g" placeholder="или путь к папке мира" required aria-label="Путь к миру"><button>Открыть</button></form></div><div id="worlds"></div></div></div>
+<script src="main.js"></script></html>

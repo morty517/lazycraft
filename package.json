@@ -1,0 +1,25 @@
+{
+  "name": "lazycraft",
+  "version": "1.0.0",
+  "description": "Минималистичный клиент-гляделка для Minecraft Java 1.21.8",
+  "scripts": {
+    "start": "npm run web && node src/server.js",
+    "web": "esbuild web/main.js --bundle --minify --outfile=dist/main.js"
+  },
+  "author": "morty517",
+  "license": "GPL-3.0-only",
+  "dependencies": {
+    "mineflayer": "^4.39.1",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "pngjs": "^7.0.0",
+    "postject": "^1.0.0-alpha.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/morty517/lazycraft.git"
+  }
+}
