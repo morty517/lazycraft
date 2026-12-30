@@ -42,11 +42,11 @@ function signMesh(s){const g=new T.Group();const a=-s.deg*Math.PI/180;g.position
 function signLod(){for(const l of signs.values())for(const s of l){const d=Math.hypot(s.p[0]-cam.position.x,s.p[1]-cam.position.y,s.p[2]-cam.position.z);if(d<28&&!s.o)scene.add(s.o=signMesh(s));else if(d>34&&s.o){scene.remove(s.o);freeTex(s.o);s.o=null}}}
 const dropSigns=k=>{for(const s of signs.get(k)||[])if(s.o){scene.remove(s.o);freeTex(s.o)}signs.delete(k)}
 // ---- мобы ----
-function entMeta(id,m){let e=ents.get(id);if(e)scene.remove(e.o),freeTex(e.o);const o=new T.Group();let body
+function entMeta(id,m){let e=ents.get(id);if(e)scene.remove(e.o),freeTex(e.o);const o=new T.Group();let body,head
   if(m.n=='text_display'){const s=m.l&&label(m.l);if(s){s.scale.multiplyScalar(m.x?.s?.x||1);o.add(s)}}
   else if(m.n=='block_display'){const st=data?.sets[data.states[m.x?.b]],q=st&&data.quads[st[2]];if(q){const v=m.x.s||{x:1,y:1,z:1},t=m.x.o||{x:0,y:0,z:0};body=new T.Mesh(shade([[0,0,0,1,1,1,[q[1],q[2],q[3]]]]),mO);body.scale.set(v.x||.001,v.y||.001,v.z||.001);body.position.set(t.x,t.y,t.z);o.add(body)}}
-  else{body=new T.Mesh(model(m),mO);o.add(body);if(m.l){const s=label(m.l);s.position.y=m.h+.35;o.add(s)}}
-  if(e){o.position.copy(e.o.position)}else{e={to:null}}e.o=o;e.body=body;e.m=m;ents.set(id,e);scene.add(o)}
+  else{const g=model(m);body=new T.Mesh(g.body,mO);o.add(body);if(g.head){head=new T.Mesh(g.head,mO);head.position.set(...g.pivot);head.rotation.order='YXZ';body.add(head)}if(m.l){const s=label(m.l);s.position.y=m.h+.35;o.add(s)}}
+  if(e){o.position.copy(e.o.position)}else{e={to:null}}e.o=o;e.body=body;e.head=head;e.m=m;ents.set(id,e);scene.add(o)}
 const dropEnt=id=>{const e=ents.get(id);scene.remove(e.o);freeTex(e.o);ents.delete(id)}
 // ---- состояние ----
 let ws,cfg,worlds=[],local=false,yaw=0,pitch=0,keys={},ghost=false,info={},me=[0,0,0],prev=[0,0,0],tMe=0,dim='',fps=0,curDim='overworld',canPos=false
@@ -60,7 +60,7 @@ const on={cfg(m){cfg=m.cfg;worlds=m.worlds;$('err').textContent='';menu()},
   unload(m){W.postMessage(m);killCol(m.k);dropSigns(m.k)},upd(m){W.postMessage(m)},
   signs(m){dropSigns(m.k);signs.set(m.k,m.l)},
   ent(m){entMeta(m.id,m.m)},
-  ents(m){const s=new Set();for(let i=0;i<m.l.length;i+=6){const id=m.l[i],e=ents.get(id);s.add(id);if(!e)continue;const p=[m.l[i+1],m.l[i+2],m.l[i+3],m.l[i+4]];if(!e.to){e.o.position.set(p[0],p[1],p[2]);e.yaw=p[3]}e.to=p}for(const id of ents.keys())if(!s.has(id))dropEnt(id)},
+  ents(m){const s=new Set();for(let i=0;i<m.l.length;i+=7){const id=m.l[i],e=ents.get(id);s.add(id);if(!e)continue;const p=[m.l[i+1],m.l[i+2],m.l[i+3],m.l[i+4],m.l[i+5],m.l[i+6]];if(!e.to){e.o.position.set(p[0],p[1],p[2]);e.by=p[3];e.hy=p[5];e.hp=p[4]}else{e.vx=p[0]-e.to[0];e.vz=p[2]-e.to[2]}e.to=p}for(const id of ents.keys())if(!s.has(id))dropEnt(id)},
   info(m){info=m;if(!$('tab').hidden)tab()},
   chat(m){if(m.bar){$('bar').replaceChildren(rich(document.createElement('span'),m.m));clearTimeout(on.b);on.b=setTimeout(()=>$('bar').replaceChildren(),3500);return}
     const d=rich(document.createElement('div'),m.m);$('log').append(d);while($('log').children.length>200)$('log').firstChild.remove();setTimeout(()=>d.classList.add('old'),9000);$('log').scrollTop=1e9},
@@ -109,13 +109,21 @@ addEventListener('keydown',e=>{if(inGame&&e.ctrlKey&&/^Key[WSADNTFGPOHJRUE]$/.te
 setInterval(()=>{flush();if(!inGame)return;const p=cam.position;W.postMessage({t:'cam',c:[p.x>>4,p.z>>4]});if(local)send('cam',{p:p.toArray()})},50)
 setInterval(()=>{if(!inGame)return;signLod();const p=cam.position,mb=n=>(n/1048576).toFixed(2)
   $('hud').textContent=`${p.x.toFixed(1)} ${(p.y-1.62).toFixed(1)} ${p.z.toFixed(1)}   ${fps} фпс`+(local?'\nмир с диска, только смотреть':`\n${info.gm||''} ${info.hp!=null?'хп '+Math.ceil(info.hp):''}${info.fly?'  полёт':''}\nтрафик ${mb(info.rx||0)} МБ`)+(ghost&&!local?'\nкамера-призрак (G: вернуться)':'')},250)
+// как в ваниле: сервер шлёт только взгляд, а туловище клиент доворачивает сам
+const wrap=a=>a-Math.round(a/(2*Math.PI))*2*Math.PI
+function turn(e,dt){const[,,,yaw,pitch,hy]=e.to;if(!e.head){e.body.rotation.y=yaw;return}
+  const r=1-Math.exp(-dt*14);e.hy+=wrap(hy-e.hy)*r;e.hp+=(pitch-e.hp)*r
+  let want=e.by;if(e.m.n!='player')want=yaw
+  else if(e.vx*e.vx+e.vz*e.vz>.01){want=Math.atan2(-e.vx,-e.vz);if(Math.abs(wrap(want-hy))>1.66)want+=Math.PI} // задом: ноги назад, лицо вперёд
+  e.by+=wrap(want-e.by)*(1-Math.pow(.7,dt*20));const d=wrap(e.hy-e.by),M=.873;if(Math.abs(d)>M)e.by+=d-Math.sign(d)*M
+  e.body.rotation.y=e.by;e.head.rotation.set(e.hp,wrap(e.hy-e.by),0)}
 let last=performance.now(),fc=0,ft=last
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;fc++;if(now-ft>1000){fps=fc;fc=0;ft=now}
   if(!inGame)return;cam.rotation.set(pitch,yaw,0)
   if(ghost){const f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0),u=(keys.jump?1:0)-(keys.sneak?1:0),s=(keys.sprint?60:16)*dt;cam.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*s;cam.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*s;cam.position.y+=u*s}
   else{const p=curMe();cam.position.set(p[0],p[1]+1.62,p[2])}
   const k=1-Math.exp(-dt*14);for(const e of ents.values()){if(!e.to)continue;const q=e.o.position;if(Math.hypot(q.x-e.to[0],q.y-e.to[1],q.z-e.to[2])>6)q.set(e.to[0],e.to[1],e.to[2]);else{q.x+=(e.to[0]-q.x)*k;q.y+=(e.to[1]-q.y)*k;q.z+=(e.to[2]-q.z)*k}
-    if(e.body&&e.m.n!='block_display')e.body.rotation.y=e.to[3]}
+    if(e.body&&e.m.n!='block_display')turn(e,dt)}
   R.render(scene,cam)}
 requestAnimationFrame(frame);conn()
 // для проверок из консоли

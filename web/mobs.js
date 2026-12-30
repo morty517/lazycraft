@@ -28,4 +28,9 @@ export function model(m){const key=m.n+m.w+'|'+m.h+(m.n=='player'?m.l:'');if(cac
   else if(k=='frame')B=[[-.375,-.375,-.03,.375,.375,.03,a]]
   else B=[[-w/2,0,-w/2,w/2,h,w/2,a],[-w*.3,h*.55,-w/2-.01,-w*.12,h*.72,-w/2,e],[w*.12,h*.55,-w/2-.01,w*.3,h*.72,-w/2,e]]
   if(['item','experience_orb','arrow','tnt','lightning_bolt'].includes(m.n))B=B.slice(0,1)
-  const g=shade(B);cache.set(key,g);return g}
+  // голова отдельно от тела: [с какой коробки, сколько коробок, точка поворота]
+  const hd=.25*Math.min(1.6,h/1.8),H0={hum:[5,3,[0,h-hd*2,0]],thin:[5,3,[0,h-hd*2,0]],quad:[1,3,[0,h-h*.18,-w*.75]],creep:[3,4,[0,1.15,0]],spid:[1,3,[0,h*.6,0]]}[k]
+  let g
+  if(H0&&B.length){const[i,n,p]=H0,hb=B.splice(i,n).map(b=>[b[0]-p[0],b[1]-p[1],b[2]-p[2],b[3]-p[0],b[4]-p[1],b[5]-p[2],b[6]]);g={body:shade(B),head:shade(hb),pivot:p}}
+  else g={body:shade(B)}
+  cache.set(key,g);return g}

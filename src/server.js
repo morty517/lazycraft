@@ -84,7 +84,7 @@ function online(ws,q){
     for(const id in bot.entities){const e=bot.entities[id];if(e===bot.entity||!e.position||!e.isValid&&e.isValid!==undefined)continue
       if(e.position.distanceTo(c)>view*16)continue;now.add(e.id)
       const m=meta(e),j=JSON.stringify(m);if(known.get(e.id)!==j){known.set(e.id,j);say('ent',{id:e.id,m})}
-      l.push(e.id,+e.position.x.toFixed(2),+e.position.y.toFixed(2),+e.position.z.toFixed(2),+(e.yaw||0).toFixed(2),+(e.pitch||0).toFixed(2))}
+      l.push(e.id,+e.position.x.toFixed(2),+e.position.y.toFixed(2),+e.position.z.toFixed(2),+(e.yaw||0).toFixed(2),+(e.pitch||0).toFixed(2),+(e.headYaw??e.yaw??0).toFixed(2))}
     for(const id of known.keys())if(!now.has(id))known.delete(id)
     say('ents',{l})},100)
   const slow=setInterval(()=>{if(!alive)return
