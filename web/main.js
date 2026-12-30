@@ -35,10 +35,10 @@ function textTex(lines,{px=16,bg=null,w=0,fg='#fff'}={}){const c=document.create
 function label(s){const[t,w,h]=textTex(s.split('\n'),{px:20,bg:'#0f0d12b0'}),m=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));m.scale.set(w/80,h/80,1);return m}
 const freeTex=o=>o.traverse(c=>{if(c.material?.map){c.material.map.dispose();c.material.dispose()}})
 // таблички: рисуем текст только у близких
-const sg=new T.PlaneGeometry(.94,.46)
-function signMesh(s){const g=new T.Group();const a=-s.deg*Math.PI/180;g.position.set(s.p[0]+.5,s.p[1]+(s.hang?.32:s.wall?.53:.75),s.p[2]+.5);g.rotation.y=a
-  const add=(l,z,r)=>{if(!l.some(t=>t.trim()))return;const[t]=textTex(l,{px:22,w:180,fg:'#1b1420',bg:'#efe6d2'});const m=new T.Mesh(sg,new T.MeshBasicMaterial({map:t}));m.position.z=z;m.rotation.y=r;g.add(m)}
-  const d=.066;if(s.wall)add(s.f,-.5+1.5/16+.006,0);else{add(s.f,d,0);add(s.b,-d,Math.PI)}return g}
+const sg=new T.PlaneGeometry(.94,.46),sgH=new T.PlaneGeometry(.82,.56)
+function signMesh(s){const g=new T.Group();const a=-s.deg*Math.PI/180;g.position.set(s.p[0]+.5,s.p[1]+(s.hang?.3125:s.wall?.53:.75),s.p[2]+.5);g.rotation.y=a
+  const add=(l,z,r)=>{if(!l.some(t=>t.trim()))return;const[t]=textTex(l,{px:22,w:180,fg:'#1b1420',bg:'#efe6d2'});const m=new T.Mesh(s.hang?sgH:sg,new T.MeshBasicMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));m.position.z=z;m.rotation.y=r;g.add(m)}
+  const d=.0725;if(s.wall)add(s.f,-.5+1.5/16+.01,0);else{add(s.f,d,0);add(s.b,-d,Math.PI)}return g}
 function signLod(){for(const l of signs.values())for(const s of l){const d=Math.hypot(s.p[0]-cam.position.x,s.p[1]-cam.position.y,s.p[2]-cam.position.z);if(d<28&&!s.o)scene.add(s.o=signMesh(s));else if(d>34&&s.o){scene.remove(s.o);freeTex(s.o);s.o=null}}}
 const dropSigns=k=>{for(const s of signs.get(k)||[])if(s.o){scene.remove(s.o);freeTex(s.o)}signs.delete(k)}
 // ---- мобы ----

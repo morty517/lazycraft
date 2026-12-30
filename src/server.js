@@ -47,7 +47,7 @@ function online(ws,q){
     say('signs',{k:cx+','+cz,l})}
   bot.on('chunkColumnLoad',p=>{const x=p.x>>4,z=p.z>>4;queue.set(x+','+z,[x,z])})
   bot.on('chunkColumnUnload',p=>{const k=(p.x>>4)+','+(p.z>>4);queue.delete(k);sent.delete(k);say('unload',{k})})
-  bot.on('blockUpdate',(a,b)=>{const p=b?.position||a?.position;if(!p)return;if(b&&(!a||a.stateId!==b.stateId))upd.push(p.x,p.y,p.z,b.stateId)})
+  bot.on('blockUpdate',(a,b)=>{const p=b?.position||a?.position;if(!p)return;if(/sign$/.test(a?.name)||/sign$/.test(b?.name))dirtySigns.add((p.x>>4)+','+(p.z>>4));if(b&&(!a||a.stateId!==b.stateId))upd.push(p.x,p.y,p.z,b.stateId)})
   bot._client.on('tile_entity_data',p=>dirtySigns.add((p.location.x>>4)+','+(p.location.z>>4)))
   const pump=()=>{if(!bot.entity||!queue.size||ws.bufferedAmount>4e6)return
     const px=bot.entity.position.x>>4,pz=bot.entity.position.z>>4

@@ -87,7 +87,7 @@ function special(n,pr){const o=[];const col=n.match(/^(white|orange|magenta|ligh
   if(n.endsWith('_sign')){const c=T(wood+'_planks');box(o,[0,8,7,16,16,9],c,false);box(o,[7.3,0,7.3,8.7,8,8.7],T(wood=='bamboo'?'bamboo_planks':wood+'_planks'),false);return turn(o,pr.rotation*22.5)}
   if(n.endsWith('wall_banner')){box(o,[1,-12,1,15,14,2],T(col+'_wool'),false);return wall(o)}
   if(n.endsWith('_banner')){box(o,[1,2,8.7,15,28,9.7],T(col+'_wool'),false);box(o,[7.3,0,7.3,8.7,28,8.7],T('oak_planks'),false);return turn(o,pr.rotation*22.5)}
-  if(/_(head|skull)$/.test(n)){const c={skeleton:[190,190,190],wither_skeleton:[45,45,45],zombie:[80,130,60],creeper:[95,175,85],piglin:[230,160,110],dragon:[30,28,32],player:[190,140,105]}[n.replace(/_wall/,'').replace(/_(head|skull)$/,'')]||[180,180,180]
+  if(/_(head|skull)$/.test(n)&&n!='piston_head'){const c={skeleton:[190,190,190],wither_skeleton:[45,45,45],zombie:[80,130,60],creeper:[95,175,85],piglin:[230,160,110],dragon:[30,28,32],player:[190,140,105]}[n.replace(/_wall/,'').replace(/_(head|skull)$/,'')]||[180,180,180]
     if(n.includes('wall')){box(o,[4,4,0,12,12,8],c,false);return wall(o)}box(o,[4,0,4,12,8,12],c,false);return turn(o,pr.rotation*22.5)}
   if(n=='decorated_pot'){box(o,[1,0,1,15,16,15],T('terracotta'),false);box(o,[4,16,4,12,20,12],T('terracotta'),false);return o}
   if(n=='conduit'){box(o,[5,5,5,11,11,11],[150,130,110],false);return o}
@@ -120,6 +120,7 @@ for(const b of reg.blocksArray){names[b.id]=b.name
     const list=out.map(q=>{const k=q.join();let i=qIdx.get(k);if(i===undefined){i=quads.length;quads.push(q);qIdx.set(k,i)}return i})
     const k=o+'|'+fl+'|'+list.join();let s=sIdx.get(k);if(s===undefined){s=sets.length;sets.push([o,fl,...list]);sIdx.set(k,s)}
     states[id]=s}}
+const bad=quads.findIndex(q=>q.some(v=>!Number.isFinite(v)));if(bad>=0)throw new Error('кривая геометрия: '+names[nameOf[states.findIndex(s=>sets[s]?.indexOf(bad,2)>=2)]])
 console.log('states',N,'sets',sets.length,'quads',quads.length,'no model:',[...none].join(' '))
 fs.mkdirSync('data',{recursive:true});fs.writeFileSync('data/blocks.json',JSON.stringify({quads,sets,states}))
 console.log((fs.statSync('data/blocks.json').size/1e6).toFixed(2)+'MB')
